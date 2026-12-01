@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Reports\Tables;
 
-use App\Filament\Exports\ReportDocxExporter;
+use App\Filament\Exports\ReportXlsxExporter;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -72,11 +72,11 @@ class ReportsTable
                 EditAction::make(),
             ])
             ->toolbarActions([
-                Action::make('exportDocx')
-                    ->label('Export DOCX')
+                Action::make('exportXlsx')
+                    ->label('Export XLSX')
                     ->color('info')
                     ->icon('heroicon-o-document-arrow-down')
-                    ->action(fn (HasTable $livewire, ReportDocxExporter $exporter) => $exporter->download(
+                    ->action(fn (HasTable $livewire, ReportXlsxExporter $exporter) => $exporter->download(
                         $livewire->getTableQueryForExport(),
                     )),
                 Action::make('print')

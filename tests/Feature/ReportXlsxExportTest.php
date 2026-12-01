@@ -2,21 +2,21 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Exports\ReportDocxExporter;
+use App\Filament\Exports\ReportXlsxExporter;
 use App\Models\Asset;
 use App\Models\Building;
 use App\Models\Classroom;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
-use ZipArchive;
 
-class ReportDocxExportTest extends TestCase
+class ReportXlsxExportTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_report_export_downloads_a_docx_containing_report_data(): void
+    public function test_report_export_downloads_an_xlsx_containing_report_data(): void
     {
         $building = Building::factory()->create();
         $classroom = Classroom::factory()->create([
@@ -37,12 +37,12 @@ class ReportDocxExportTest extends TestCase
             'status' => 'in_progress',
         ]);
 
-        $response = app(ReportDocxExporter::class)->download(Report::query());
+        $response = app(ReportXlsxExporter::class)->download(Report::query());
         $this->assertSame(
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             $response->headers->get('Content-Type'),
         );
-        $this->assertSame('attachment; filename=reports.docx', $response->headers->get('Content-Disposition'));
+        $this->assertSame('attachment; filename=reports.xlsx', $response->headers->get('Content-Disposition'));
 
         ob_start();
         $response->getCallback()();
@@ -52,23 +52,18 @@ class ReportDocxExportTest extends TestCase
         file_put_contents($path, $document);
 
         try {
-            $archive = new ZipArchive;
-            $this->assertTrue($archive->open($path));
-            $xml = $archive->getFromName('word/document.xml');
-            $archive->close();
+            $spreadsheet = IOFactory::load($path);
+            $values = $spreadsheet->getActiveSheet()->toArray();
+            $spreadsheet->disconnectWorksheets();
         } finally {
             unlink($path);
         }
 
-        $this->assertIsString($xml);
-        $xmlDocument = new \DOMDocument;
-        $this->assertTrue($xmlDocument->loadXML($xml));
-        $this->assertStringContainsString('Reports', $xml);
-        $this->assertStringContainsString('Test laptop', $xml);
-        $this->assertStringContainsString('Test reporter', $xml);
-        $this->assertStringContainsString((string) $report->id, $xml);
-        $this->assertStringContainsString('Broken screen &lt;urgent&gt;', $xml);
-        $this->assertStringContainsString('Needs repair', $xml);
-        $this->assertStringContainsString('In Progress', $xml);
+        $this->assertContains('Test laptop', $values[1]);
+        $this->assertContains('Test reporter', $values[1]);
+        $this->assertContains((string) $report->id, $values[1]);
+        $this->assertStringContainsString('Broken screen <urgent>', $values[1][3]);
+        $this->assertStringContainsString('Needs repair', $values[1][3]);
+        $this->assertContains('In Progress', $values[1]);
     }
 }

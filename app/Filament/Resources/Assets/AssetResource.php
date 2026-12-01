@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Assets;
 
-use App\Filament\AssetDocxTransfer;
+use App\Filament\AssetXlsxTransfer;
 use App\Filament\Resources\Assets\Pages\ManageAssets;
 use App\Models\Asset;
 use BackedEnum;
@@ -173,37 +173,36 @@ class AssetResource extends Resource
                 ]),
             ])
             ->toolbarActions([
-                Action::make('exportDocx')
-                    ->label('Export DOCX')
+                Action::make('exportXlsx')
+                    ->label('Export XLSX')
                     ->color('info')
                     ->icon('heroicon-o-document-arrow-down')
-                    ->action(fn (HasTable $livewire, AssetDocxTransfer $transfer) => $transfer->download(
+                    ->action(fn (HasTable $livewire, AssetXlsxTransfer $transfer) => $transfer->download(
                         $livewire->getTableQueryForExport(),
                     )),
-                Action::make('importDocx')
-                    ->label('Import DOCX')
+                Action::make('importXlsx')
+                    ->label('Import XLSX')
                     ->color('info')
                     ->icon('heroicon-o-arrow-up-tray')
                     ->schema([
                         FileUpload::make('file')
-                            ->label('DOCX file')
+                            ->label('XLSX file')
                             ->disk('local')
                             ->directory('asset-imports')
                             ->visibility('private')
                             ->acceptedFileTypes([
-                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                                'application/zip',
-                                'application/x-zip-compressed',
+                                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                'application/vnd.ms-excel',
                             ])
                             ->maxSize(10240)
                             ->required(),
                     ])
-                    ->action(function (array $data, AssetDocxTransfer $transfer): void {
+                    ->action(function (array $data, AssetXlsxTransfer $transfer): void {
                         $filePath = $data['file'] ?? null;
 
                         if (! is_string($filePath) || $filePath === '') {
                             throw ValidationException::withMessages([
-                                'file' => 'Select a DOCX file to import.',
+                                'file' => 'Select a XLSX file to import.',
                             ]);
                         }
 
@@ -211,7 +210,7 @@ class AssetResource extends Resource
                             $importedRows = $transfer->import(Storage::disk('local')->path($filePath));
                         } finally {
                             if (Storage::disk('local')->exists($filePath) && ! Storage::disk('local')->delete($filePath)) {
-                                throw new RuntimeException('Unable to remove the uploaded DOCX file.');
+                                throw new RuntimeException('Unable to remove the uploaded XLSX file.');
                             }
                         }
 
