@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Livewire\BlogPostsChart;
+use App\Livewire\GroupAssetsPerTerminal;
 use App\Livewire\StatsOverview;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -18,6 +19,7 @@ class Dashboard extends Page
     {
         return [
             StatsOverview::class,
+            GroupAssetsPerTerminal::class,
             BlogPostsChart::class,
         ];
     }
