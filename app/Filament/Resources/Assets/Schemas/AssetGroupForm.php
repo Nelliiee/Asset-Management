@@ -73,4 +73,11 @@ class AssetGroupForm
                 ->label('Expiry Date'),
         ];
     }
+    
+    public static function getPages(): array
+    {
+        return [
+            'index' => ManageAssets::route('/'),
+        ];
+    }
 }

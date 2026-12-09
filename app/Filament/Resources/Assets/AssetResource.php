@@ -106,6 +106,8 @@ class AssetResource extends Resource
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('terminal_number')
+                    ->badge()
+                    ->color('primary')
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('classroom.room_number')
