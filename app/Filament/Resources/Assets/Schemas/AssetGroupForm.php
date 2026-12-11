@@ -69,11 +69,21 @@ class AssetGroupForm
             TextInput::make("components.{$key}.terminal_number")
                 ->label('Terminal Number')
                 ->maxLength(255),
+            Select::make("components.{$key}.status")
+                ->label('Status')
+                ->required()
+                ->default('available')
+                ->options([
+                    'available' => 'Available',
+                    'in_use' => 'In Use',
+                    'maintenance' => 'Maintenance',
+                    'for_disposal' => 'For Disposal',
+                ]),
             DateTimePicker::make("components.{$key}.expiry_date")
                 ->label('Expiry Date'),
         ];
     }
-    
+
     public static function getPages(): array
     {
         return [

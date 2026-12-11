@@ -61,7 +61,7 @@ class ManageAssets extends ManageRecords
                                 'serial_number' => $component['serial_number'],
                                 'terminal_number' => $component['terminal_number'] ?? null,
                                 'expiry_date' => $component['expiry_date'] ?? null,
-                                'status' => 'available',
+                                'status' => $component['status'] ?? 'available',
                             ]);
                         }
 

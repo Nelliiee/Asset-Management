@@ -38,6 +38,12 @@ class AssetGroupTest extends TestCase
             'mouse' => 'Mouse',
             'ups' => 'UPS',
         ];
+        $componentStatuses = [
+            'monitor' => 'in_use',
+            'system_unit' => 'maintenance',
+            'keyboard' => 'for_disposal',
+            'mouse' => 'available',
+        ];
         $components = [];
 
         foreach (array_keys($componentNames) as $index => $key) {
@@ -46,6 +52,10 @@ class AssetGroupTest extends TestCase
                 'brand_id' => $brand->id,
                 'serial_number' => "SET-001-{$index}",
             ];
+
+            if (isset($componentStatuses[$key])) {
+                $components[$key]['status'] = $componentStatuses[$key];
+            }
         }
 
         $assetsPage = Livewire::test(ManageAssets::class)
@@ -70,7 +80,7 @@ class AssetGroupTest extends TestCase
             $this->assertSame($classroom->id, $asset->classroom_id);
             $this->assertSame($building->id, $asset->building_id);
             $this->assertSame($components[$key]['serial_number'], $asset->serial_number);
-            $this->assertSame('available', $asset->status);
+            $this->assertSame($componentStatuses[$key] ?? 'available', $asset->status);
         }
 
         $this->assertSame(5, Asset::query()->where('asset_group_id', $assetGroup->id)->count());
